@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?
+  role          String    @default("user")
+  accounts      CloudAccount[]
+  budgets       Budget[]
+  schedules     ScheduledAction[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model CloudAccount {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider      String
+  name          String
+  credentials   String
+  isActive      Boolean   @default(true)
+  lastSync      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  costEntries     CostEntry[]
+  resources       Resource[]
+  recommendations Recommendation[]
+  schedules       ScheduledAction[]
+  budgets         Budget[]
+}
+
+model CostEntry {
+  id            String    @id @default(uuid())
+  time          DateTime  @map("time")
+  accountId     String
+  account       CloudAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  service       String
+  region        String
+  amount        Float
+  currency      String    @default("USD")
+  tags          Json?
+
+  @@unique([time, accountId, service, region])
+  @@index([accountId, time])
+  @@map("cost_entries")
+}
+
+model Resource {
+  id            String    @id @default(uuid())
+  accountId     String
+  account       CloudAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  resourceId    String
+  resourceType  String
+  region        String?
+  state         String?
+  specifications Json?
+  tags          Json?
+  lastSeen      DateTime  @default(now())
+  estimatedCost Float?
+
+  recommendations Recommendation[] @relation("ResourceRecommendations")
+  scheduledActions ScheduledAction[] @relation("ResourceScheduledActions")
+
+  @@unique([accountId, resourceId])
+  @@index([accountId, resourceType, state])
+}
+
+model Recommendation {
+  id            String    @id @default(uuid())
+  accountId     String
+  account       CloudAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  resourceId    String?
+  resource      Resource? @relation("ResourceRecommendations", fields: [resourceId], references: [id])
+  type          String
+  title         String
+  description   String
+  potentialSavings Float?
+  currency      String    @default("USD")
+  currentDetails Json?
+  recommendedDetails Json?
+  status        String    @default("open")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model ScheduledAction {
+  id            String    @id @default(uuid())
+  userId        String
+  accountId     String
+  account       CloudAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  resourceId    String?
+  resource      Resource? @relation("ResourceScheduledActions", fields: [resourceId], references: [id])
+  actionType    String
+  scheduleCron  String
+  timezone      String    @default("UTC")
+  enabled       Boolean   @default(true)
+  lastRun       DateTime?
+  nextRun       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Budget {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String?
+  account       CloudAccount? @relation(fields: [accountId], references: [id])
+  name          String
+  amount        Float
+  currency      String    @default("USD")
+  period        String    @default("monthly")
+  startDate     DateTime?
+  endDate       DateTime?
+  notificationThresholds Int[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

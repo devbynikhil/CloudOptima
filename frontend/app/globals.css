@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body,
+input,
+select,
+button,
+textarea {
+  font-family:
+    var(--font-space),
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.22);
+  color: #f8fafc;
+}
+
+body {
+  background:
+    radial-gradient(
+      circle at 18% 22%,
+      rgba(59, 130, 246, 0.1),
+      transparent 30%
+    ),
+    radial-gradient(circle at 72% 8%, rgba(34, 211, 238, 0.1), transparent 28%),
+    linear-gradient(135deg, #0b0f1a 0%, #0b1222 50%, #0a0f1a 100%);
+  color: #e5e7eb;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 120px 120px;
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 30%,
+    rgba(0, 0, 0, 0.35),
+    transparent 55%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 30%,
+    rgba(0, 0, 0, 0.35),
+    transparent 55%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* .scroll-area custom scrollbars handled via webkit overrides below */
+.scroll-area {
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p,
+span,
+div,
+li {
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(34, 211, 238, 0.6);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+/* webkit scrollbars to match glass theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(14, 165, 233, 0.6),
+    rgba(59, 130, 246, 0.5)
+  );
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(14, 165, 233, 0.8),
+    rgba(59, 130, 246, 0.7)
+  );
+}
+
+progress {
+  width: 100%;
+  height: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+progress::-webkit-progress-bar {
+  background: #0f172a;
+}
+
+progress::-webkit-progress-value {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0.9),
+    rgba(59, 130, 246, 0.8)
+  );
+}
+
+progress::-moz-progress-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0.9),
+    rgba(59, 130, 246, 0.8)
+  );
+}

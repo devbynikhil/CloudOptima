@@ -1,0 +1,30 @@
+version: "3.9"
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg15-latest
+    container_name: cloudoptima-postgres
+    environment:
+      POSTGRES_USER: cloudoptima
+      POSTGRES_PASSWORD: cloudoptima
+      POSTGRES_DB: cloudoptima
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cloudoptima-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
